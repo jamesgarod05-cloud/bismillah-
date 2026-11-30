@@ -1,4 +1,4 @@
-name: Build PlanProgress 4.2.2 APK
+name: Build PlanProgress S7582 APK
 
 on:
   push:
@@ -21,9 +21,9 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
-      - name: Generate Android 4.2.2 Project
+      - name: Generate Android 4.2.2 Project (480x800 S7582)
         run: |
-          mkdir -p app/src/main/java/com/planprogress/v422
+          mkdir -p app/src/main/java/com/planprogress/s7582
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -40,7 +40,7 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "PlanProgress422"
+          rootProject.name = "PlanProgressS7582"
           include ':app'
           EOF
 
@@ -55,14 +55,14 @@ jobs:
               id 'com.android.application'
           }
           android {
-              namespace 'com.planprogress.v422'
+              namespace 'com.planprogress.s7582'
               compileSdk 30
               defaultConfig {
-                  applicationId "com.planprogress.v422"
+                  applicationId "com.planprogress.s7582"
                   minSdk 17
                   targetSdk 17
-                  versionCode 2
-                  versionName "2.1"
+                  versionCode 1
+                  versionName "2.2"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_1_8
@@ -94,7 +94,8 @@ jobs:
                   android:theme="@android:style/Theme.Holo.Light.NoActionBar">
                   <activity
                       android:name=".MainActivity"
-                      android:exported="true">
+                      android:exported="true"
+                      android:screenOrientation="portrait">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
@@ -104,6 +105,7 @@ jobs:
                   <activity
                       android:name=".AlarmActivity"
                       android:exported="false"
+                      android:screenOrientation="portrait"
                       android:launchMode="singleTop" />
 
                   <receiver
@@ -113,8 +115,8 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/planprogress/v422/ReminderReceiver.java
-          package com.planprogress.v422;
+          cat << 'EOF' > app/src/main/java/com/planprogress/s7582/ReminderReceiver.java
+          package com.planprogress.s7582;
 
           import android.app.Notification;
           import android.app.NotificationManager;
@@ -184,8 +186,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/planprogress/v422/AlarmActivity.java
-          package com.planprogress.v422;
+          cat << 'EOF' > app/src/main/java/com/planprogress/s7582/AlarmActivity.java
+          package com.planprogress.s7582;
 
           import android.app.Activity;
           import android.content.Context;
@@ -227,55 +229,55 @@ jobs:
                   root.setOrientation(LinearLayout.VERTICAL);
                   root.setGravity(Gravity.CENTER);
                   root.setBackgroundColor(Color.parseColor("#EFEEE9"));
-                  root.setPadding(dp(24), dp(24), dp(24), dp(24));
+                  root.setPadding(dp(16), dp(16), dp(16), dp(16));
 
                   LinearLayout card = new LinearLayout(this);
                   card.setOrientation(LinearLayout.VERTICAL);
                   card.setGravity(Gravity.CENTER_HORIZONTAL);
-                  card.setPadding(dp(22), dp(26), dp(22), dp(26));
+                  card.setPadding(dp(18), dp(22), dp(18), dp(22));
                   card.setBackgroundDrawable(makeSoftPill(
-                          Color.parseColor("#FAF9F6"), Color.parseColor("#D4D2CB"), 22));
+                          Color.parseColor("#FAF9F6"), Color.parseColor("#D4D2CB"), 20));
 
                   TextView badge = new TextView(this);
                   badge.setText("БУДИЛЬНИК");
                   badge.setTextColor(Color.parseColor("#2B2B29"));
-                  badge.setTextSize(13);
+                  badge.setTextSize(12);
                   badge.setTypeface(null, Typeface.BOLD);
-                  badge.setPadding(dp(14), dp(6), dp(14), dp(6));
+                  badge.setPadding(dp(12), dp(5), dp(12), dp(5));
                   GradientDrawable bBg = new GradientDrawable();
                   bBg.setColor(Color.parseColor("#F2A6A6"));
-                  bBg.setCornerRadius(dp(14));
+                  bBg.setCornerRadius(dp(12));
                   badge.setBackgroundDrawable(bBg);
                   card.addView(badge);
 
                   TextView titleView = new TextView(this);
                   titleView.setText(title);
                   titleView.setTextColor(Color.parseColor("#2B2B29"));
-                  titleView.setTextSize(24);
+                  titleView.setTextSize(21);
                   titleView.setTypeface(null, Typeface.BOLD);
                   titleView.setGravity(Gravity.CENTER);
-                  titleView.setPadding(0, dp(16), 0, dp(8));
+                  titleView.setPadding(0, dp(14), 0, dp(6));
                   card.addView(titleView);
 
                   if (where != null && where.length() > 0) {
                       TextView whereView = new TextView(this);
                       whereView.setText("Где: " + where);
                       whereView.setTextColor(Color.parseColor("#75746F"));
-                      whereView.setTextSize(16);
+                      whereView.setTextSize(15);
                       whereView.setGravity(Gravity.CENTER);
-                      whereView.setPadding(0, 0, 0, dp(16));
+                      whereView.setPadding(0, 0, 0, dp(14));
                       card.addView(whereView);
                   }
 
                   TextView stopBtn = new TextView(this);
                   stopBtn.setText("Выключить");
                   stopBtn.setTextColor(Color.parseColor("#2B2B29"));
-                  stopBtn.setTextSize(20);
+                  stopBtn.setTextSize(18);
                   stopBtn.setTypeface(null, Typeface.BOLD);
                   stopBtn.setGravity(Gravity.CENTER);
-                  stopBtn.setPadding(dp(24), dp(20), dp(24), dp(22));
+                  stopBtn.setPadding(dp(20), dp(18), dp(20), dp(20));
                   stopBtn.setBackgroundDrawable(makeSoftPill(
-                          Color.parseColor("#AEEAD1"), Color.parseColor("#87CBB0"), 28));
+                          Color.parseColor("#AEEAD1"), Color.parseColor("#87CBB0"), 24));
                   stopBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -285,7 +287,7 @@ jobs:
                   });
                   LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                  bp.topMargin = dp(18);
+                  bp.topMargin = dp(14);
                   card.addView(stopBtn, bp);
 
                   root.addView(card, new LinearLayout.LayoutParams(
@@ -351,8 +353,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/planprogress/v422/MainActivity.java
-          package com.planprogress.v422;
+          cat << 'EOF' > app/src/main/java/com/planprogress/s7582/MainActivity.java
+          package com.planprogress.s7582;
 
           import android.app.Activity;
           import android.app.AlarmManager;
@@ -394,7 +396,7 @@ jobs:
 
           public class MainActivity extends Activity {
 
-              private static final String PREFS_NAME = "PlanProgress422";
+              private static final String PREFS_NAME = "PlanProgressS7582";
               private static final String KEY_ITEMS = "items_json";
 
               private static final int TYPE_PROGRESS = 0;
@@ -455,23 +457,24 @@ jobs:
                   super.onCreate(savedInstanceState);
                   loadItems();
 
+                  // Оптимизировано под экран 480x800 (320x533 dp) Galaxy S Duos 2
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(LinearLayout.VERTICAL);
                   root.setBackgroundColor(COL_BG);
-                  root.setPadding(dp(14), dp(14), dp(14), dp(10));
+                  root.setPadding(dp(10), dp(10), dp(10), dp(8));
 
                   TextView header = new TextView(this);
                   header.setText("Plan & Progress");
                   header.setTextColor(COL_TEXT_MAIN);
-                  header.setTextSize(22);
+                  header.setTextSize(19);
                   header.setTypeface(null, Typeface.BOLD);
-                  header.setPadding(dp(4), 0, 0, dp(10));
+                  header.setPadding(dp(4), 0, 0, dp(8));
                   root.addView(header);
 
                   LinearLayout tabsBar = new LinearLayout(this);
                   tabsBar.setOrientation(LinearLayout.HORIZONTAL);
-                  tabsBar.setPadding(dp(5), dp(5), dp(5), dp(5));
-                  tabsBar.setBackgroundDrawable(makeFlatPill(COL_TRACK, 22));
+                  tabsBar.setPadding(dp(4), dp(4), dp(4), dp(4));
+                  tabsBar.setBackgroundDrawable(makeFlatPill(COL_TRACK, 20));
 
                   tabProgress = makeTabButton("Прогресс", TYPE_PROGRESS);
                   tabPlans = makeTabButton("Планы", TYPE_PLAN);
@@ -483,16 +486,16 @@ jobs:
 
                   LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                  tp.bottomMargin = dp(12);
+                  tp.bottomMargin = dp(10);
                   root.addView(tabsBar, tp);
 
                   addBtn = new TextView(this);
                   addBtn.setTextColor(COL_TEXT_MAIN);
-                  addBtn.setTextSize(17);
+                  addBtn.setTextSize(16);
                   addBtn.setTypeface(null, Typeface.BOLD);
                   addBtn.setGravity(Gravity.CENTER);
-                  addBtn.setPadding(dp(16), dp(16), dp(16), dp(18));
-                  addBtn.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 26));
+                  addBtn.setPadding(dp(12), dp(14), dp(12), dp(16));
+                  addBtn.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 22));
                   addBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -501,12 +504,12 @@ jobs:
                   });
                   LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                  bp.bottomMargin = dp(12);
+                  bp.bottomMargin = dp(10);
                   root.addView(addBtn, bp);
 
                   ListView listView = new ListView(this);
                   listView.setDivider(null);
-                  listView.setDividerHeight(dp(12));
+                  listView.setDividerHeight(dp(10));
                   listView.setCacheColorHint(Color.TRANSPARENT);
                   adapter = new ItemAdapter();
                   listView.setAdapter(adapter);
@@ -520,10 +523,11 @@ jobs:
               private TextView makeTabButton(String text, final int tabType) {
                   TextView tv = new TextView(this);
                   tv.setText(text);
-                  tv.setTextSize(15);
+                  tv.setTextSize(13);
+                  tv.setSingleLine(true);
                   tv.setTypeface(null, Typeface.BOLD);
                   tv.setGravity(Gravity.CENTER);
-                  tv.setPadding(dp(4), dp(14), dp(4), dp(14));
+                  tv.setPadding(dp(2), dp(12), dp(2), dp(12));
                   tv.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -548,7 +552,7 @@ jobs:
 
               private void styleTab(TextView tv, boolean active) {
                   if (active) {
-                      tv.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 18));
+                      tv.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 16));
                       tv.setTextColor(COL_TEXT_MAIN);
                   } else {
                       tv.setBackgroundDrawable(null);
@@ -594,8 +598,8 @@ jobs:
                   final TextView pctLabel = new TextView(this);
                   pctLabel.setText("Прогресс: " + startPct + "%");
                   pctLabel.setTextColor(COL_TEXT_MAIN);
-                  pctLabel.setTextSize(16);
-                  pctLabel.setPadding(0, dp(12), 0, dp(6));
+                  pctLabel.setTextSize(15);
+                  pctLabel.setPadding(0, dp(10), 0, dp(4));
                   layout.addView(pctLabel);
 
                   final SeekBar seekBar = new SeekBar(this);
@@ -611,7 +615,7 @@ jobs:
                   layout.addView(seekBar);
 
                   AlertDialog.Builder b = new AlertDialog.Builder(this);
-                  b.setTitle(isEdit ? "Редактировать прогресс" : "Новый прогресс");
+                  b.setTitle(isEdit ? "Редактировать" : "Новый прогресс");
                   b.setView(scroll);
                   b.setPositiveButton("Сохранить", new DialogInterface.OnClickListener() {
                       @Override
@@ -650,7 +654,7 @@ jobs:
                   layout.addView(titleInput);
 
                   final EditText whereInput = new EditText(this);
-                  whereInput.setHint("Куда / Где (необязательно)");
+                  whereInput.setHint("Куда / Где");
                   whereInput.setTextColor(COL_TEXT_MAIN);
                   if (isEdit) whereInput.setText(existing.where);
                   layout.addView(whereInput);
@@ -672,9 +676,9 @@ jobs:
 
                   final TextView timePreview = new TextView(this);
                   timePreview.setTextColor(COL_TEXT_MAIN);
-                  timePreview.setTextSize(15);
+                  timePreview.setTextSize(14);
                   timePreview.setTypeface(null, Typeface.BOLD);
-                  timePreview.setPadding(0, dp(12), 0, dp(8));
+                  timePreview.setPadding(0, dp(8), 0, dp(6));
                   timePreview.setText(hasTime[0] ? ("Время: " + formatCal(cal)) : "Время не выбрано");
                   layout.addView(timePreview);
 
@@ -699,7 +703,7 @@ jobs:
                   });
                   LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
                           0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                  lp1.rightMargin = dp(10);
+                  lp1.rightMargin = dp(8);
                   dtRow.addView(dateBtn, lp1);
 
                   TextView timeBtn = makeChipButton("Время", COL_MINT, COL_MINT_SHADOW);
@@ -725,30 +729,30 @@ jobs:
                   TextView remLabel = new TextView(this);
                   remLabel.setText("Напоминание:");
                   remLabel.setTextColor(COL_TEXT_MAIN);
-                  remLabel.setTextSize(15);
-                  remLabel.setPadding(0, dp(12), 0, dp(4));
+                  remLabel.setTextSize(14);
+                  remLabel.setPadding(0, dp(10), 0, dp(2));
                   layout.addView(remLabel);
 
                   final RadioGroup rg = new RadioGroup(this);
                   final RadioButton rbNone = new RadioButton(this);
                   rbNone.setText("Без напоминания");
                   rbNone.setTextColor(COL_TEXT_MAIN);
-                  rbNone.setTextSize(15);
-                  rbNone.setPadding(dp(4), dp(8), dp(4), dp(8));
+                  rbNone.setTextSize(14);
+                  rbNone.setPadding(dp(4), dp(6), dp(4), dp(6));
                   rbNone.setId(1001);
 
                   final RadioButton rbNotify = new RadioButton(this);
                   rbNotify.setText("Уведомление");
                   rbNotify.setTextColor(COL_TEXT_MAIN);
-                  rbNotify.setTextSize(15);
-                  rbNotify.setPadding(dp(4), dp(8), dp(4), dp(8));
+                  rbNotify.setTextSize(14);
+                  rbNotify.setPadding(dp(4), dp(6), dp(4), dp(6));
                   rbNotify.setId(1002);
 
                   final RadioButton rbAlarm = new RadioButton(this);
                   rbAlarm.setText("Будильник (звонок)");
                   rbAlarm.setTextColor(COL_TEXT_MAIN);
-                  rbAlarm.setTextSize(15);
-                  rbAlarm.setPadding(dp(4), dp(8), dp(4), dp(8));
+                  rbAlarm.setTextSize(14);
+                  rbAlarm.setPadding(dp(4), dp(6), dp(4), dp(6));
                   rbAlarm.setId(1003);
 
                   rg.addView(rbNone);
@@ -830,7 +834,7 @@ jobs:
                   layout.addView(noteInput);
 
                   AlertDialog.Builder b = new AlertDialog.Builder(this);
-                  b.setTitle(isEdit ? "Редактировать заметку" : "Новая заметка");
+                  b.setTitle(isEdit ? "Редактировать" : "Новая заметка");
                   b.setView(scroll);
                   b.setPositiveButton("Сохранить", new DialogInterface.OnClickListener() {
                       @Override
@@ -901,8 +905,8 @@ jobs:
 
                       LinearLayout card = new LinearLayout(MainActivity.this);
                       card.setOrientation(LinearLayout.VERTICAL);
-                      card.setBackgroundDrawable(makeSoftPill(COL_SURFACE, COL_SHADOW, 18));
-                      card.setPadding(dp(14), dp(12), dp(14), dp(15));
+                      card.setBackgroundDrawable(makeSoftPill(COL_SURFACE, COL_SHADOW, 16));
+                      card.setPadding(dp(11), dp(10), dp(11), dp(12));
                       card.setOnClickListener(new View.OnClickListener() {
                           @Override
                           public void onClick(View v) {
@@ -917,7 +921,7 @@ jobs:
                       TextView titleView = new TextView(MainActivity.this);
                       titleView.setText(item.title);
                       titleView.setTextColor(COL_TEXT_MAIN);
-                      titleView.setTextSize(17);
+                      titleView.setTextSize(15);
                       titleView.setTypeface(null, Typeface.BOLD);
                       topRow.addView(titleView, new LinearLayout.LayoutParams(
                               0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
@@ -926,20 +930,20 @@ jobs:
                           TextView pctChip = new TextView(MainActivity.this);
                           pctChip.setText(item.progress + "%");
                           pctChip.setTextColor(COL_TEXT_MAIN);
-                          pctChip.setTextSize(13);
+                          pctChip.setTextSize(12);
                           pctChip.setTypeface(null, Typeface.BOLD);
-                          pctChip.setPadding(dp(10), dp(5), dp(10), dp(5));
-                          pctChip.setBackgroundDrawable(makeFlatPill(COL_MINT, 12));
+                          pctChip.setPadding(dp(8), dp(4), dp(8), dp(4));
+                          pctChip.setBackgroundDrawable(makeFlatPill(COL_MINT, 10));
                           topRow.addView(pctChip);
                       } else if (item.type == TYPE_PLAN && item.remindMode != REMIND_NONE) {
                           TextView remChip = new TextView(MainActivity.this);
                           boolean isAl = item.remindMode == REMIND_ALARM;
-                          remChip.setText(isAl ? "Будильник" : "Уведомление");
+                          remChip.setText(isAl ? "Будильник" : "Увед.");
                           remChip.setTextColor(COL_TEXT_MAIN);
-                          remChip.setTextSize(12);
+                          remChip.setTextSize(11);
                           remChip.setTypeface(null, Typeface.BOLD);
-                          remChip.setPadding(dp(10), dp(5), dp(10), dp(5));
-                          remChip.setBackgroundDrawable(makeFlatPill(isAl ? COL_RED : COL_MINT, 12));
+                          remChip.setPadding(dp(8), dp(4), dp(8), dp(4));
+                          remChip.setBackgroundDrawable(makeFlatPill(isAl ? COL_RED : COL_MINT, 10));
                           topRow.addView(remChip);
                       }
                       card.addView(topRow);
@@ -948,19 +952,19 @@ jobs:
                           StringBuilder meta = new StringBuilder();
                           if (item.whenText != null && item.whenText.length() > 0) meta.append(item.whenText);
                           if (item.where != null && item.where.length() > 0) {
-                              if (meta.length() > 0) meta.append("  •  ");
+                              if (meta.length() > 0) meta.append(" • ");
                               meta.append(item.where);
                           }
                           if (meta.length() > 0) {
                               TextView metaView = new TextView(MainActivity.this);
                               metaView.setText(meta.toString());
                               metaView.setTextColor(COL_TEXT_MAIN);
-                              metaView.setTextSize(13);
-                              metaView.setPadding(dp(10), dp(5), dp(10), dp(5));
-                              metaView.setBackgroundDrawable(makeFlatPill(COL_YELLOW, 10));
+                              metaView.setTextSize(12);
+                              metaView.setPadding(dp(8), dp(4), dp(8), dp(4));
+                              metaView.setBackgroundDrawable(makeFlatPill(COL_YELLOW, 9));
                               LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
                                       ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                              mp.topMargin = dp(8);
+                              mp.topMargin = dp(6);
                               card.addView(metaView, mp);
                           }
                       }
@@ -969,8 +973,8 @@ jobs:
                           TextView noteView = new TextView(MainActivity.this);
                           noteView.setText(item.note);
                           noteView.setTextColor(COL_TEXT_SUB);
-                          noteView.setTextSize(14);
-                          noteView.setPadding(dp(2), dp(8), dp(2), dp(2));
+                          noteView.setTextSize(13);
+                          noteView.setPadding(dp(2), dp(6), dp(2), dp(2));
                           card.addView(noteView);
                       }
 
@@ -978,14 +982,14 @@ jobs:
                           LinearLayout track = new LinearLayout(MainActivity.this);
                           track.setOrientation(LinearLayout.HORIZONTAL);
                           track.setWeightSum(100f);
-                          track.setBackgroundDrawable(makeFlatPill(COL_TRACK, 8));
+                          track.setBackgroundDrawable(makeFlatPill(COL_TRACK, 7));
                           LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(
-                                  ViewGroup.LayoutParams.MATCH_PARENT, dp(12));
-                          trackParams.topMargin = dp(10);
+                                  ViewGroup.LayoutParams.MATCH_PARENT, dp(10));
+                          trackParams.topMargin = dp(8);
 
                           if (item.progress > 0) {
                               View fill = new View(MainActivity.this);
-                              fill.setBackgroundDrawable(makeFlatPill(COL_MINT, 8));
+                              fill.setBackgroundDrawable(makeFlatPill(COL_MINT, 7));
                               track.addView(fill, new LinearLayout.LayoutParams(
                                       0, ViewGroup.LayoutParams.MATCH_PARENT, item.progress));
                           }
@@ -995,7 +999,7 @@ jobs:
                           btnRow.setOrientation(LinearLayout.HORIZONTAL);
                           LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                                   ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                          rowParams.topMargin = dp(12);
+                          rowParams.topMargin = dp(10);
 
                           TextView minusBtn = makeChipButton("-10%", COL_BG, COL_SHADOW);
                           minusBtn.setOnClickListener(new View.OnClickListener() {
@@ -1008,7 +1012,7 @@ jobs:
                           });
                           LinearLayout.LayoutParams mParams = new LinearLayout.LayoutParams(
                                   0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                          mParams.rightMargin = dp(10);
+                          mParams.rightMargin = dp(8);
                           btnRow.addView(minusBtn, mParams);
 
                           TextView plusBtn = makeChipButton("+10%", COL_MINT, COL_MINT_SHADOW);
@@ -1033,7 +1037,7 @@ jobs:
                   LinearLayout layout = new LinearLayout(this);
                   layout.setOrientation(LinearLayout.VERTICAL);
                   layout.setBackgroundColor(COL_SURFACE);
-                  layout.setPadding(dp(14), dp(12), dp(14), dp(12));
+                  layout.setPadding(dp(12), dp(10), dp(12), dp(10));
                   return layout;
               }
 
@@ -1041,11 +1045,11 @@ jobs:
                   TextView btn = new TextView(this);
                   btn.setText(text);
                   btn.setTextColor(COL_TEXT_MAIN);
-                  btn.setTextSize(16);
+                  btn.setTextSize(15);
                   btn.setTypeface(null, Typeface.BOLD);
                   btn.setGravity(Gravity.CENTER);
-                  btn.setPadding(dp(20), dp(13), dp(20), dp(15));
-                  btn.setBackgroundDrawable(makeSoftPill(fill, shadow, 18));
+                  btn.setPadding(dp(10), dp(11), dp(10), dp(13));
+                  btn.setBackgroundDrawable(makeSoftPill(fill, shadow, 16));
                   return btn;
               }
 
@@ -1078,7 +1082,7 @@ jobs:
                   int h = c.get(Calendar.HOUR_OF_DAY);
                   int min = c.get(Calendar.MINUTE);
                   return (d < 10 ? "0" : "") + d + "." + (m < 10 ? "0" : "") + m
-                          + "  " + (h < 10 ? "0" : "") + h + ":" + (min < 10 ? "0" : "") + min;
+                          + " " + (h < 10 ? "0" : "") + h + ":" + (min < 10 ? "0" : "") + min;
               }
 
               private int nextId() {
@@ -1145,5 +1149,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PlanProgress-4.2.2-APK
+          name: PlanProgress-S7582-APK
           path: app/build/outputs/apk/debug/app-debug.apk
