@@ -61,8 +61,8 @@ jobs:
                   applicationId "com.planprogress.s7582"
                   minSdk 17
                   targetSdk 17
-                  versionCode 1
-                  versionName "2.2"
+                  versionCode 2
+                  versionName "2.3"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_1_8
@@ -275,9 +275,10 @@ jobs:
                   stopBtn.setTextSize(18);
                   stopBtn.setTypeface(null, Typeface.BOLD);
                   stopBtn.setGravity(Gravity.CENTER);
-                  stopBtn.setPadding(dp(20), dp(18), dp(20), dp(20));
                   stopBtn.setBackgroundDrawable(makeSoftPill(
                           Color.parseColor("#AEEAD1"), Color.parseColor("#87CBB0"), 24));
+                  stopBtn.setPadding(dp(20), dp(18), dp(20), dp(20));
+                  stopBtn.setMinHeight(dp(58));
                   stopBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -494,8 +495,9 @@ jobs:
                   addBtn.setTextSize(16);
                   addBtn.setTypeface(null, Typeface.BOLD);
                   addBtn.setGravity(Gravity.CENTER);
-                  addBtn.setPadding(dp(12), dp(14), dp(12), dp(16));
                   addBtn.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 22));
+                  addBtn.setPadding(dp(12), dp(16), dp(12), dp(18));
+                  addBtn.setMinHeight(dp(52));
                   addBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -558,6 +560,7 @@ jobs:
                       tv.setBackgroundDrawable(null);
                       tv.setTextColor(COL_TEXT_SUB);
                   }
+                  tv.setPadding(dp(2), dp(14), dp(2), dp(14));
               }
 
               private void refreshList() {
@@ -1045,11 +1048,12 @@ jobs:
                   TextView btn = new TextView(this);
                   btn.setText(text);
                   btn.setTextColor(COL_TEXT_MAIN);
-                  btn.setTextSize(15);
+                  btn.setTextSize(16);
                   btn.setTypeface(null, Typeface.BOLD);
                   btn.setGravity(Gravity.CENTER);
-                  btn.setPadding(dp(10), dp(11), dp(10), dp(13));
-                  btn.setBackgroundDrawable(makeSoftPill(fill, shadow, 16));
+                  btn.setBackgroundDrawable(makeSoftPill(fill, shadow, 18));
+                  btn.setPadding(dp(10), dp(18), dp(10), dp(20));
+                  btn.setMinHeight(dp(56));
                   return btn;
               }
 
