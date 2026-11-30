@@ -1,4 +1,4 @@
-name: Build PlanProgress S7582 APK
+name: Build PlanProgress Mono APK
 
 on:
   push:
@@ -21,9 +21,9 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
-      - name: Generate Android 4.2.2 Project (480x800 S7582)
+      - name: Generate Monochrome Tactile Plan & Progress (Android 4.2.2)
         run: |
-          mkdir -p app/src/main/java/com/planprogress/s7582
+          mkdir -p app/src/main/java/com/planprogress/mono
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -40,7 +40,7 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "PlanProgressS7582"
+          rootProject.name = "PlanProgressMono"
           include ':app'
           EOF
 
@@ -55,14 +55,14 @@ jobs:
               id 'com.android.application'
           }
           android {
-              namespace 'com.planprogress.s7582'
+              namespace 'com.planprogress.mono'
               compileSdk 30
               defaultConfig {
-                  applicationId "com.planprogress.s7582"
+                  applicationId "com.planprogress.mono"
                   minSdk 17
                   targetSdk 17
-                  versionCode 2
-                  versionName "2.3"
+                  versionCode 1
+                  versionName "3.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_1_8
@@ -115,8 +115,8 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/planprogress/s7582/ReminderReceiver.java
-          package com.planprogress.s7582;
+          cat << 'EOF' > app/src/main/java/com/planprogress/mono/ReminderReceiver.java
+          package com.planprogress.mono;
 
           import android.app.Notification;
           import android.app.NotificationManager;
@@ -147,7 +147,7 @@ jobs:
                           if (pm != null) {
                               PowerManager.WakeLock wl = pm.newWakeLock(
                                       PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                                      "PlanNotes:AlarmWakeLock");
+                                      "PlanMono:AlarmWakeLock");
                               wl.acquire(10000);
                           }
                       } catch (Exception e) {
@@ -186,8 +186,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/planprogress/s7582/AlarmActivity.java
-          package com.planprogress.s7582;
+          cat << 'EOF' > app/src/main/java/com/planprogress/mono/AlarmActivity.java
+          package com.planprogress.mono;
 
           import android.app.Activity;
           import android.content.Context;
@@ -228,57 +228,55 @@ jobs:
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(LinearLayout.VERTICAL);
                   root.setGravity(Gravity.CENTER);
-                  root.setBackgroundColor(Color.parseColor("#EFEEE9"));
+                  root.setBackgroundColor(Color.parseColor("#ECECE9"));
                   root.setPadding(dp(16), dp(16), dp(16), dp(16));
 
                   LinearLayout card = new LinearLayout(this);
                   card.setOrientation(LinearLayout.VERTICAL);
                   card.setGravity(Gravity.CENTER_HORIZONTAL);
+                  card.setBackgroundDrawable(makeNeumorphic(
+                          Color.parseColor("#F5F5F3"), Color.parseColor("#C6C7C4"), 20));
                   card.setPadding(dp(18), dp(22), dp(18), dp(22));
-                  card.setBackgroundDrawable(makeSoftPill(
-                          Color.parseColor("#FAF9F6"), Color.parseColor("#D4D2CB"), 20));
 
                   TextView badge = new TextView(this);
                   badge.setText("БУДИЛЬНИК");
-                  badge.setTextColor(Color.parseColor("#2B2B29"));
+                  badge.setTextColor(Color.WHITE);
                   badge.setTextSize(12);
                   badge.setTypeface(null, Typeface.BOLD);
-                  badge.setPadding(dp(12), dp(5), dp(12), dp(5));
                   GradientDrawable bBg = new GradientDrawable();
-                  bBg.setColor(Color.parseColor("#F2A6A6"));
+                  bBg.setColor(Color.parseColor("#2E7CF6"));
                   bBg.setCornerRadius(dp(12));
                   badge.setBackgroundDrawable(bBg);
+                  badge.setPadding(dp(14), dp(6), dp(14), dp(6));
                   card.addView(badge);
 
                   TextView titleView = new TextView(this);
                   titleView.setText(title);
-                  titleView.setTextColor(Color.parseColor("#2B2B29"));
-                  titleView.setTextSize(21);
+                  titleView.setTextColor(Color.parseColor("#1D1E20"));
+                  titleView.setTextSize(22);
                   titleView.setTypeface(null, Typeface.BOLD);
                   titleView.setGravity(Gravity.CENTER);
-                  titleView.setPadding(0, dp(14), 0, dp(6));
+                  titleView.setPadding(0, dp(16), 0, dp(6));
                   card.addView(titleView);
 
                   if (where != null && where.length() > 0) {
                       TextView whereView = new TextView(this);
                       whereView.setText("Где: " + where);
-                      whereView.setTextColor(Color.parseColor("#75746F"));
+                      whereView.setTextColor(Color.parseColor("#6E7074"));
                       whereView.setTextSize(15);
                       whereView.setGravity(Gravity.CENTER);
-                      whereView.setPadding(0, 0, 0, dp(14));
+                      whereView.setPadding(0, 0, 0, dp(16));
                       card.addView(whereView);
                   }
 
                   TextView stopBtn = new TextView(this);
                   stopBtn.setText("Выключить");
-                  stopBtn.setTextColor(Color.parseColor("#2B2B29"));
-                  stopBtn.setTextSize(18);
+                  stopBtn.setTextColor(Color.WHITE);
+                  stopBtn.setTextSize(19);
                   stopBtn.setTypeface(null, Typeface.BOLD);
                   stopBtn.setGravity(Gravity.CENTER);
-                  stopBtn.setBackgroundDrawable(makeSoftPill(
-                          Color.parseColor("#AEEAD1"), Color.parseColor("#87CBB0"), 24));
-                  stopBtn.setPadding(dp(20), dp(18), dp(20), dp(20));
-                  stopBtn.setMinHeight(dp(58));
+                  stopBtn.setBackgroundDrawable(makeNeumorphic(
+                          Color.parseColor("#2E7CF6"), Color.parseColor("#1D56B3"), 28));
                   stopBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -287,8 +285,8 @@ jobs:
                       }
                   });
                   LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                  bp.topMargin = dp(14);
+                          ViewGroup.LayoutParams.MATCH_PARENT, dp(62));
+                  bp.topMargin = dp(16);
                   card.addView(stopBtn, bp);
 
                   root.addView(card, new LinearLayout.LayoutParams(
@@ -332,7 +330,7 @@ jobs:
                   super.onDestroy();
               }
 
-              private Drawable makeSoftPill(int fillColor, int shadowColor, int radiusDp) {
+              private Drawable makeNeumorphic(int fillColor, int shadowColor, int radiusDp) {
                   GradientDrawable shadow = new GradientDrawable();
                   shadow.setColor(shadowColor);
                   shadow.setCornerRadius(dp(radiusDp));
@@ -340,11 +338,11 @@ jobs:
                   GradientDrawable face = new GradientDrawable();
                   face.setColor(fillColor);
                   face.setCornerRadius(dp(radiusDp));
-                  face.setStroke(dp(1), Color.parseColor("#E3E1DA"));
+                  face.setStroke(dp(1), Color.parseColor("#FFFFFF"));
 
                   LayerDrawable layer = new LayerDrawable(new Drawable[]{shadow, face});
-                  layer.setLayerInset(0, 0, dp(3), 0, 0);
-                  layer.setLayerInset(1, 0, 0, 0, dp(3));
+                  layer.setLayerInset(0, 0, dp(4), 0, 0);
+                  layer.setLayerInset(1, 0, 0, 0, dp(4));
                   return layer;
               }
 
@@ -354,8 +352,8 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/planprogress/s7582/MainActivity.java
-          package com.planprogress.s7582;
+          cat << 'EOF' > app/src/main/java/com/planprogress/mono/MainActivity.java
+          package com.planprogress.mono;
 
           import android.app.Activity;
           import android.app.AlarmManager;
@@ -397,7 +395,7 @@ jobs:
 
           public class MainActivity extends Activity {
 
-              private static final String PREFS_NAME = "PlanProgressS7582";
+              private static final String PREFS_NAME = "PlanProgressMono";
               private static final String KEY_ITEMS = "items_json";
 
               private static final int TYPE_PROGRESS = 0;
@@ -408,17 +406,20 @@ jobs:
               private static final int REMIND_NOTIFY = 1;
               private static final int REMIND_ALARM = 2;
 
-              private static final int COL_BG = Color.parseColor("#EFEEE9");
-              private static final int COL_SURFACE = Color.parseColor("#FAF9F6");
-              private static final int COL_SHADOW = Color.parseColor("#D4D2CB");
-              private static final int COL_BORDER = Color.parseColor("#E3E1DA");
-              private static final int COL_MINT = Color.parseColor("#AEEAD1");
-              private static final int COL_MINT_SHADOW = Color.parseColor("#87CBB0");
-              private static final int COL_YELLOW = Color.parseColor("#F5E29C");
-              private static final int COL_RED = Color.parseColor("#F2A6A6");
-              private static final int COL_TRACK = Color.parseColor("#E2E0D8");
-              private static final int COL_TEXT_MAIN = Color.parseColor("#2B2B29");
-              private static final int COL_TEXT_SUB = Color.parseColor("#75746F");
+              // Палитра: индустриальный светлый монохром + чистый синий акцент
+              private static final int COL_BG = Color.parseColor("#ECECE9");
+              private static final int COL_SURFACE = Color.parseColor("#F5F5F3");
+              private static final int COL_HIGHLIGHT = Color.parseColor("#FFFFFF");
+              private static final int COL_SHADOW = Color.parseColor("#C4C5C2");
+              private static final int COL_BORDER = Color.parseColor("#DCDDD9");
+              private static final int COL_BTN_GREY = Color.parseColor("#D5D7DA");
+              private static final int COL_BTN_GREY_SH = Color.parseColor("#AEAFB2");
+              private static final int COL_TRACK_OUTER = Color.parseColor("#CFD1D4");
+              private static final int COL_TRACK_INNER = Color.parseColor("#E3E4E6");
+              private static final int COL_BLUE = Color.parseColor("#2E7CF6");
+              private static final int COL_BLUE_SHADOW = Color.parseColor("#1D56B3");
+              private static final int COL_TEXT_MAIN = Color.parseColor("#1D1E20");
+              private static final int COL_TEXT_SUB = Color.parseColor("#6E7074");
 
               private ArrayList<Item> allItems = new ArrayList<Item>();
               private ArrayList<Item> visibleItems = new ArrayList<Item>();
@@ -458,46 +459,46 @@ jobs:
                   super.onCreate(savedInstanceState);
                   loadItems();
 
-                  // Оптимизировано под экран 480x800 (320x533 dp) Galaxy S Duos 2
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(LinearLayout.VERTICAL);
                   root.setBackgroundColor(COL_BG);
-                  root.setPadding(dp(10), dp(10), dp(10), dp(8));
+                  root.setPadding(dp(12), dp(12), dp(12), dp(8));
 
+                  // Заголовок
                   TextView header = new TextView(this);
                   header.setText("Plan & Progress");
                   header.setTextColor(COL_TEXT_MAIN);
-                  header.setTextSize(19);
+                  header.setTextSize(20);
                   header.setTypeface(null, Typeface.BOLD);
-                  header.setPadding(dp(4), 0, 0, dp(8));
+                  header.setPadding(dp(4), 0, 0, dp(10));
                   root.addView(header);
 
+                  // Вдавленная панель вкладок (Inset Groove) с ЖЁСТКОЙ ВЫСОТОЙ 50dp
                   LinearLayout tabsBar = new LinearLayout(this);
                   tabsBar.setOrientation(LinearLayout.HORIZONTAL);
+                  tabsBar.setBackgroundDrawable(makeInsetGroove(24));
                   tabsBar.setPadding(dp(4), dp(4), dp(4), dp(4));
-                  tabsBar.setBackgroundDrawable(makeFlatPill(COL_TRACK, 20));
 
                   tabProgress = makeTabButton("Прогресс", TYPE_PROGRESS);
                   tabPlans = makeTabButton("Планы", TYPE_PLAN);
                   tabNotes = makeTabButton("Заметки", TYPE_NOTE);
 
-                  tabsBar.addView(tabProgress, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                  tabsBar.addView(tabPlans, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                  tabsBar.addView(tabNotes, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                  tabsBar.addView(tabProgress, new LinearLayout.LayoutParams(0, dp(48), 1f));
+                  tabsBar.addView(tabPlans, new LinearLayout.LayoutParams(0, dp(48), 1f));
+                  tabsBar.addView(tabNotes, new LinearLayout.LayoutParams(0, dp(48), 1f));
 
                   LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                  tp.bottomMargin = dp(10);
+                  tp.bottomMargin = dp(12);
                   root.addView(tabsBar, tp);
 
+                  // Крупная тактильная кнопка добавления (ЖЁСТКАЯ ВЫСОТА 56dp)
                   addBtn = new TextView(this);
                   addBtn.setTextColor(COL_TEXT_MAIN);
-                  addBtn.setTextSize(16);
+                  addBtn.setTextSize(17);
                   addBtn.setTypeface(null, Typeface.BOLD);
                   addBtn.setGravity(Gravity.CENTER);
-                  addBtn.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 22));
-                  addBtn.setPadding(dp(12), dp(16), dp(12), dp(18));
-                  addBtn.setMinHeight(dp(52));
+                  addBtn.setBackgroundDrawable(makeTactilePill(COL_BTN_GREY, COL_BTN_GREY_SH, 28));
                   addBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -505,13 +506,14 @@ jobs:
                       }
                   });
                   LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                  bp.bottomMargin = dp(10);
+                          ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
+                  bp.bottomMargin = dp(12);
                   root.addView(addBtn, bp);
 
+                  // Список карточек
                   ListView listView = new ListView(this);
                   listView.setDivider(null);
-                  listView.setDividerHeight(dp(10));
+                  listView.setDividerHeight(dp(12));
                   listView.setCacheColorHint(Color.TRANSPARENT);
                   adapter = new ItemAdapter();
                   listView.setAdapter(adapter);
@@ -525,11 +527,10 @@ jobs:
               private TextView makeTabButton(String text, final int tabType) {
                   TextView tv = new TextView(this);
                   tv.setText(text);
-                  tv.setTextSize(13);
+                  tv.setTextSize(14);
                   tv.setSingleLine(true);
                   tv.setTypeface(null, Typeface.BOLD);
                   tv.setGravity(Gravity.CENTER);
-                  tv.setPadding(dp(2), dp(12), dp(2), dp(12));
                   tv.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -554,13 +555,12 @@ jobs:
 
               private void styleTab(TextView tv, boolean active) {
                   if (active) {
-                      tv.setBackgroundDrawable(makeSoftPill(COL_MINT, COL_MINT_SHADOW, 16));
+                      tv.setBackgroundDrawable(makeTactilePill(COL_SURFACE, COL_SHADOW, 20));
                       tv.setTextColor(COL_TEXT_MAIN);
                   } else {
                       tv.setBackgroundDrawable(null);
                       tv.setTextColor(COL_TEXT_SUB);
                   }
-                  tv.setPadding(dp(2), dp(14), dp(2), dp(14));
               }
 
               private void refreshList() {
@@ -601,8 +601,9 @@ jobs:
                   final TextView pctLabel = new TextView(this);
                   pctLabel.setText("Прогресс: " + startPct + "%");
                   pctLabel.setTextColor(COL_TEXT_MAIN);
-                  pctLabel.setTextSize(15);
-                  pctLabel.setPadding(0, dp(10), 0, dp(4));
+                  pctLabel.setTextSize(16);
+                  pctLabel.setTypeface(null, Typeface.BOLD);
+                  pctLabel.setPadding(0, dp(12), 0, dp(6));
                   layout.addView(pctLabel);
 
                   final SeekBar seekBar = new SeekBar(this);
@@ -679,16 +680,17 @@ jobs:
 
                   final TextView timePreview = new TextView(this);
                   timePreview.setTextColor(COL_TEXT_MAIN);
-                  timePreview.setTextSize(14);
+                  timePreview.setTextSize(15);
                   timePreview.setTypeface(null, Typeface.BOLD);
-                  timePreview.setPadding(0, dp(8), 0, dp(6));
+                  timePreview.setPadding(0, dp(10), 0, dp(8));
                   timePreview.setText(hasTime[0] ? ("Время: " + formatCal(cal)) : "Время не выбрано");
                   layout.addView(timePreview);
 
+                  // Крупные кнопки "Дата" и "Время" с ЖЁСТКОЙ ВЫСОТОЙ 56dp
                   LinearLayout dtRow = new LinearLayout(this);
                   dtRow.setOrientation(LinearLayout.HORIZONTAL);
 
-                  TextView dateBtn = makeChipButton("Дата", COL_YELLOW, COL_SHADOW);
+                  TextView dateBtn = makeBigButton("Дата", COL_BTN_GREY, COL_BTN_GREY_SH, COL_TEXT_MAIN);
                   dateBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -704,12 +706,11 @@ jobs:
                           }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
                       }
                   });
-                  LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
-                          0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                  lp1.rightMargin = dp(8);
+                  LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(56), 1f);
+                  lp1.rightMargin = dp(10);
                   dtRow.addView(dateBtn, lp1);
 
-                  TextView timeBtn = makeChipButton("Время", COL_MINT, COL_MINT_SHADOW);
+                  TextView timeBtn = makeBigButton("Время", COL_BLUE, COL_BLUE_SHADOW, Color.WHITE);
                   timeBtn.setOnClickListener(new View.OnClickListener() {
                       @Override
                       public void onClick(View v) {
@@ -725,38 +726,21 @@ jobs:
                           }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
                       }
                   });
-                  dtRow.addView(timeBtn, new LinearLayout.LayoutParams(
-                          0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                  dtRow.addView(timeBtn, new LinearLayout.LayoutParams(0, dp(56), 1f));
                   layout.addView(dtRow);
 
                   TextView remLabel = new TextView(this);
                   remLabel.setText("Напоминание:");
                   remLabel.setTextColor(COL_TEXT_MAIN);
-                  remLabel.setTextSize(14);
-                  remLabel.setPadding(0, dp(10), 0, dp(2));
+                  remLabel.setTextSize(15);
+                  remLabel.setTypeface(null, Typeface.BOLD);
+                  remLabel.setPadding(0, dp(12), 0, dp(4));
                   layout.addView(remLabel);
 
                   final RadioGroup rg = new RadioGroup(this);
-                  final RadioButton rbNone = new RadioButton(this);
-                  rbNone.setText("Без напоминания");
-                  rbNone.setTextColor(COL_TEXT_MAIN);
-                  rbNone.setTextSize(14);
-                  rbNone.setPadding(dp(4), dp(6), dp(4), dp(6));
-                  rbNone.setId(1001);
-
-                  final RadioButton rbNotify = new RadioButton(this);
-                  rbNotify.setText("Уведомление");
-                  rbNotify.setTextColor(COL_TEXT_MAIN);
-                  rbNotify.setTextSize(14);
-                  rbNotify.setPadding(dp(4), dp(6), dp(4), dp(6));
-                  rbNotify.setId(1002);
-
-                  final RadioButton rbAlarm = new RadioButton(this);
-                  rbAlarm.setText("Будильник (звонок)");
-                  rbAlarm.setTextColor(COL_TEXT_MAIN);
-                  rbAlarm.setTextSize(14);
-                  rbAlarm.setPadding(dp(4), dp(6), dp(4), dp(6));
-                  rbAlarm.setId(1003);
+                  final RadioButton rbNone = makeBigRadio("Без напоминания", 1001);
+                  final RadioButton rbNotify = makeBigRadio("Уведомление", 1002);
+                  final RadioButton rbAlarm = makeBigRadio("Будильник (звонок)", 1003);
 
                   rg.addView(rbNone);
                   rg.addView(rbNotify);
@@ -814,6 +798,16 @@ jobs:
                   b.setNegativeButton("Отмена", null);
                   if (isEdit) addDeleteButton(b, existing);
                   b.show();
+              }
+
+              private RadioButton makeBigRadio(String text, int id) {
+                  RadioButton rb = new RadioButton(this);
+                  rb.setText(text);
+                  rb.setId(id);
+                  rb.setTextColor(COL_TEXT_MAIN);
+                  rb.setTextSize(15);
+                  rb.setMinHeight(dp(46));
+                  return rb;
               }
 
               private void showNoteDialog(final Item existing) {
@@ -908,8 +902,8 @@ jobs:
 
                       LinearLayout card = new LinearLayout(MainActivity.this);
                       card.setOrientation(LinearLayout.VERTICAL);
-                      card.setBackgroundDrawable(makeSoftPill(COL_SURFACE, COL_SHADOW, 16));
-                      card.setPadding(dp(11), dp(10), dp(11), dp(12));
+                      card.setBackgroundDrawable(makeTactilePill(COL_SURFACE, COL_SHADOW, 18));
+                      card.setPadding(dp(14), dp(12), dp(14), dp(16));
                       card.setOnClickListener(new View.OnClickListener() {
                           @Override
                           public void onClick(View v) {
@@ -924,7 +918,7 @@ jobs:
                       TextView titleView = new TextView(MainActivity.this);
                       titleView.setText(item.title);
                       titleView.setTextColor(COL_TEXT_MAIN);
-                      titleView.setTextSize(15);
+                      titleView.setTextSize(16);
                       titleView.setTypeface(null, Typeface.BOLD);
                       topRow.addView(titleView, new LinearLayout.LayoutParams(
                               0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f));
@@ -932,21 +926,21 @@ jobs:
                       if (item.type == TYPE_PROGRESS) {
                           TextView pctChip = new TextView(MainActivity.this);
                           pctChip.setText(item.progress + "%");
-                          pctChip.setTextColor(COL_TEXT_MAIN);
+                          pctChip.setTextColor(Color.WHITE);
                           pctChip.setTextSize(12);
                           pctChip.setTypeface(null, Typeface.BOLD);
-                          pctChip.setPadding(dp(8), dp(4), dp(8), dp(4));
-                          pctChip.setBackgroundDrawable(makeFlatPill(COL_MINT, 10));
+                          pctChip.setBackgroundDrawable(makeFlatPill(COL_BLUE, 12));
+                          pctChip.setPadding(dp(10), dp(4), dp(10), dp(4));
                           topRow.addView(pctChip);
                       } else if (item.type == TYPE_PLAN && item.remindMode != REMIND_NONE) {
                           TextView remChip = new TextView(MainActivity.this);
                           boolean isAl = item.remindMode == REMIND_ALARM;
                           remChip.setText(isAl ? "Будильник" : "Увед.");
-                          remChip.setTextColor(COL_TEXT_MAIN);
+                          remChip.setTextColor(isAl ? Color.WHITE : COL_TEXT_MAIN);
                           remChip.setTextSize(11);
                           remChip.setTypeface(null, Typeface.BOLD);
-                          remChip.setPadding(dp(8), dp(4), dp(8), dp(4));
-                          remChip.setBackgroundDrawable(makeFlatPill(isAl ? COL_RED : COL_MINT, 10));
+                          remChip.setBackgroundDrawable(makeFlatPill(isAl ? COL_BLUE : COL_BTN_GREY, 12));
+                          remChip.setPadding(dp(10), dp(4), dp(10), dp(4));
                           topRow.addView(remChip);
                       }
                       card.addView(topRow);
@@ -955,19 +949,19 @@ jobs:
                           StringBuilder meta = new StringBuilder();
                           if (item.whenText != null && item.whenText.length() > 0) meta.append(item.whenText);
                           if (item.where != null && item.where.length() > 0) {
-                              if (meta.length() > 0) meta.append(" • ");
+                              if (meta.length() > 0) meta.append("  •  ");
                               meta.append(item.where);
                           }
                           if (meta.length() > 0) {
                               TextView metaView = new TextView(MainActivity.this);
                               metaView.setText(meta.toString());
                               metaView.setTextColor(COL_TEXT_MAIN);
-                              metaView.setTextSize(12);
-                              metaView.setPadding(dp(8), dp(4), dp(8), dp(4));
-                              metaView.setBackgroundDrawable(makeFlatPill(COL_YELLOW, 9));
+                              metaView.setTextSize(13);
+                              metaView.setBackgroundDrawable(makeInsetGroove(12));
+                              metaView.setPadding(dp(10), dp(6), dp(10), dp(6));
                               LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
                                       ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                              mp.topMargin = dp(6);
+                              mp.topMargin = dp(8);
                               card.addView(metaView, mp);
                           }
                       }
@@ -976,35 +970,38 @@ jobs:
                           TextView noteView = new TextView(MainActivity.this);
                           noteView.setText(item.note);
                           noteView.setTextColor(COL_TEXT_SUB);
-                          noteView.setTextSize(13);
-                          noteView.setPadding(dp(2), dp(6), dp(2), dp(2));
+                          noteView.setTextSize(14);
+                          noteView.setPadding(dp(2), dp(8), dp(2), dp(2));
                           card.addView(noteView);
                       }
 
                       if (item.type == TYPE_PROGRESS) {
+                          // Вдавленная шкала прогресса с синим заполнением (как слайдер на референсе)
                           LinearLayout track = new LinearLayout(MainActivity.this);
                           track.setOrientation(LinearLayout.HORIZONTAL);
                           track.setWeightSum(100f);
-                          track.setBackgroundDrawable(makeFlatPill(COL_TRACK, 7));
+                          track.setBackgroundDrawable(makeInsetGroove(8));
+                          track.setPadding(dp(2), dp(2), dp(2), dp(2));
                           LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(
-                                  ViewGroup.LayoutParams.MATCH_PARENT, dp(10));
-                          trackParams.topMargin = dp(8);
+                                  ViewGroup.LayoutParams.MATCH_PARENT, dp(14));
+                          trackParams.topMargin = dp(10);
 
                           if (item.progress > 0) {
                               View fill = new View(MainActivity.this);
-                              fill.setBackgroundDrawable(makeFlatPill(COL_MINT, 7));
+                              fill.setBackgroundDrawable(makeFlatPill(COL_BLUE, 6));
                               track.addView(fill, new LinearLayout.LayoutParams(
                                       0, ViewGroup.LayoutParams.MATCH_PARENT, item.progress));
                           }
                           card.addView(track, trackParams);
 
+                          // Крупные кнопки -10% и +10% (ЖЁСТКАЯ ВЫСОТА 54dp)
                           LinearLayout btnRow = new LinearLayout(MainActivity.this);
                           btnRow.setOrientation(LinearLayout.HORIZONTAL);
                           LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                                   ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                          rowParams.topMargin = dp(10);
+                          rowParams.topMargin = dp(12);
 
-                          TextView minusBtn = makeChipButton("-10%", COL_BG, COL_SHADOW);
+                          TextView minusBtn = makeBigButton("-10%", COL_BG, COL_SHADOW, COL_TEXT_MAIN);
                           minusBtn.setOnClickListener(new View.OnClickListener() {
                               @Override
                               public void onClick(View v) {
@@ -1013,12 +1010,11 @@ jobs:
                                   adapter.notifyDataSetChanged();
                               }
                           });
-                          LinearLayout.LayoutParams mParams = new LinearLayout.LayoutParams(
-                                  0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-                          mParams.rightMargin = dp(8);
+                          LinearLayout.LayoutParams mParams = new LinearLayout.LayoutParams(0, dp(54), 1f);
+                          mParams.rightMargin = dp(10);
                           btnRow.addView(minusBtn, mParams);
 
-                          TextView plusBtn = makeChipButton("+10%", COL_MINT, COL_MINT_SHADOW);
+                          TextView plusBtn = makeBigButton("+10%", COL_BTN_GREY, COL_BTN_GREY_SH, COL_TEXT_MAIN);
                           plusBtn.setOnClickListener(new View.OnClickListener() {
                               @Override
                               public void onClick(View v) {
@@ -1027,8 +1023,7 @@ jobs:
                                   adapter.notifyDataSetChanged();
                               }
                           });
-                          btnRow.addView(plusBtn, new LinearLayout.LayoutParams(
-                                  0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                          btnRow.addView(plusBtn, new LinearLayout.LayoutParams(0, dp(54), 1f));
                           card.addView(btnRow, rowParams);
                       }
 
@@ -1039,25 +1034,24 @@ jobs:
               private LinearLayout makeDialogContainer() {
                   LinearLayout layout = new LinearLayout(this);
                   layout.setOrientation(LinearLayout.VERTICAL);
-                  layout.setBackgroundColor(COL_SURFACE);
-                  layout.setPadding(dp(12), dp(10), dp(12), dp(10));
+                  layout.setBackgroundColor(COL_BG);
+                  layout.setPadding(dp(14), dp(12), dp(14), dp(12));
                   return layout;
               }
 
-              private TextView makeChipButton(String text, int fill, int shadow) {
+              private TextView makeBigButton(String text, int fill, int shadow, int textColor) {
                   TextView btn = new TextView(this);
                   btn.setText(text);
-                  btn.setTextColor(COL_TEXT_MAIN);
+                  btn.setTextColor(textColor);
                   btn.setTextSize(16);
                   btn.setTypeface(null, Typeface.BOLD);
                   btn.setGravity(Gravity.CENTER);
-                  btn.setBackgroundDrawable(makeSoftPill(fill, shadow, 18));
-                  btn.setPadding(dp(10), dp(18), dp(10), dp(20));
-                  btn.setMinHeight(dp(56));
+                  btn.setBackgroundDrawable(makeTactilePill(fill, shadow, 24));
                   return btn;
               }
 
-              private Drawable makeSoftPill(int fillColor, int shadowColor, int radiusDp) {
+              // Выпуклая неоморфная форма: нижняя тень + белая верхняя кромка + матовая поверхность
+              private Drawable makeTactilePill(int fillColor, int shadowColor, int radiusDp) {
                   GradientDrawable shadow = new GradientDrawable();
                   shadow.setColor(shadowColor);
                   shadow.setCornerRadius(dp(radiusDp));
@@ -1065,11 +1059,28 @@ jobs:
                   GradientDrawable face = new GradientDrawable();
                   face.setColor(fillColor);
                   face.setCornerRadius(dp(radiusDp));
-                  face.setStroke(dp(1), COL_BORDER);
+                  face.setStroke(dp(1), COL_HIGHLIGHT);
 
                   LayerDrawable layer = new LayerDrawable(new Drawable[]{shadow, face});
-                  layer.setLayerInset(0, 0, dp(3), 0, 0);
-                  layer.setLayerInset(1, 0, 0, 0, dp(3));
+                  layer.setLayerInset(0, 0, dp(4), 0, 0);
+                  layer.setLayerInset(1, 0, 0, 0, dp(4));
+                  return layer;
+              }
+
+              // Вдавленная (inset) канавка, как треки и поля на референсе
+              private Drawable makeInsetGroove(int radiusDp) {
+                  GradientDrawable outer = new GradientDrawable();
+                  outer.setColor(COL_TRACK_OUTER);
+                  outer.setCornerRadius(dp(radiusDp));
+
+                  GradientDrawable inner = new GradientDrawable();
+                  inner.setColor(COL_TRACK_INNER);
+                  inner.setCornerRadius(dp(radiusDp));
+                  inner.setStroke(dp(1), COL_BORDER);
+
+                  LayerDrawable layer = new LayerDrawable(new Drawable[]{outer, inner});
+                  layer.setLayerInset(0, 0, 0, 0, 0);
+                  layer.setLayerInset(1, dp(1), dp(2), dp(1), 0);
                   return layer;
               }
 
@@ -1153,5 +1164,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: PlanProgress-S7582-APK
+          name: PlanProgress-Mono-APK
           path: app/build/outputs/apk/debug/app-debug.apk
